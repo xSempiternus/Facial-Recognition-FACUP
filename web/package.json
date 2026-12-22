@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --test \"test/*.test.mjs\"",
     "preparar": "node scripts/preparar-mediapipe.mjs",
     "postinstall": "node scripts/preparar-mediapipe.mjs"
   },

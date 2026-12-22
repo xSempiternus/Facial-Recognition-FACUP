@@ -4,10 +4,11 @@
 // (el niño vuelve a asistir); el staff marca el avance (vista -> contactada -> cerrada) y deja una nota.
 // Aparece en Hoy y en Niños; solo se muestra si hay alguna abierta.
 
-import { Mail, Phone, PhoneCall, StickyNote, X } from "lucide-react";
+import { Mail, MessageCircle, Phone, PhoneCall, StickyNote, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { diaMes, textoError } from "@/lib/staff-api";
 import { apiSeguimiento, publicarAlertas, type Alerta, type EstadoAlerta } from "@/lib/staff-api-alertas";
+import { enlaceWhatsApp, mensajeFaltas } from "@/lib/telefono";
 import { PistaInline, PistaOpcion } from "./PistaInline";
 import { Avatar, Button, useToast } from "./ui";
 
@@ -103,6 +104,11 @@ export function ParaContactar({ id }: { id?: string }) {
         {lista.map((a) => {
           const c = a.contacto;
           const libre = c?.otro ? enlaceLibre(c.otro) : null;
+          // WhatsApp al celular del apoderado (o al contacto libre si es un celular chileno), con el mensaje ya escrito.
+          const whatsapp = enlaceWhatsApp(
+            c?.telefono ?? (libre?.tipo === "tel" ? c?.otro : null),
+            mensajeFaltas({ tutor: c?.tutor, nombre: a.nombre, faltas: a.valor, nuncaVino: !a.ultima_asistencia }),
+          );
           return (
             <li key={a.id} className="rv-item" data-estado={a.estado}>
               <div className="rv-fila">
@@ -134,6 +140,18 @@ export function ParaContactar({ id }: { id?: string }) {
               </div>
 
               <div className="rv-acc">
+                {whatsapp && (
+                  <a
+                    className="s-btn sm primary rv-wa"
+                    href={whatsapp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Escribir por WhatsApp al apoderado de ${a.nombre}`}
+                    title="Abre WhatsApp con el mensaje listo para revisar y enviar"
+                  >
+                    <MessageCircle size={14} aria-hidden /> WhatsApp
+                  </a>
+                )}
                 <div className="rv-seg" role="group" aria-label={`Estado del aviso de ${a.nombre}`}>
                   {ESTADOS.map((e) => (
                     <button key={e.k} type="button" className="rv-seg-b" aria-pressed={a.estado === e.k} disabled={ocupado === a.id} onClick={() => a.estado !== e.k && void cambiar(a, { estado: e.k })}>

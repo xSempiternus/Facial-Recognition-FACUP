@@ -24,20 +24,7 @@ export function normalizarCorreo(v: string): string | null {
   return c.length <= 254 && EMAIL_RE.test(c) ? c.toLowerCase() : null;
 }
 
-/** Celular chileno -> "+569XXXXXXXX" o null. Acepta 9XXXXXXXX, 569XXXXXXXX, +56 9 XXXX XXXX (igual que el backend). */
-export function normalizarTelefono(v: string): string | null {
-  let t = v.replace(/[\s().-]/g, "");
-  if (t.startsWith("00")) t = t.slice(2);
-  t = t.replace(/^\++/, "");
-  if (t.length === 11 && t.startsWith("56")) t = t.slice(2);
-  return /^9\d{8}$/.test(t) ? `+56${t}` : null;
-}
-
-/** "+56912345678" -> "+56 9 1234 5678" (solo para mostrar). */
-export function telefonoLegible(t: string): string {
-  const m = /^\+56(9)(\d{4})(\d{4})$/.exec(t);
-  return m ? `+56 ${m[1]} ${m[2]} ${m[3]}` : t;
-}
+export { normalizarTelefono, telefonoLegible } from "@/lib/telefono";
 
 export class ErrorInscripcion extends Error {
   constructor(
